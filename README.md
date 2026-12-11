@@ -82,6 +82,8 @@ Strava.
 - `source/RangeSummaryView.mc`: single-screen saved-activity recap.
 - `build.sh`: local helper for building a device `.prg`.
 - `build-beta.sh`: local helper for building the instrumented beta `.prg`.
+- `export.sh` / `export-beta.sh`: signed production / beta store package exports.
+- `export-common.sh`: shared export implementation.
 
 ## Requirements
 
@@ -146,35 +148,38 @@ headless mode with JDK 17.
 For Garmin Connect IQ Store submission, export an `.iq` package rather than a
 single-device `.prg`.
 
-Recommended path:
-
-1. Open the project in Visual Studio Code.
-2. Run `Monkey C: Verify Installation` from the command palette.
-3. Test the app in the simulator and on at least one real device.
-4. Run `Monkey C: Export Project`.
-5. Select the products/languages to include.
-6. Upload the generated `.iq` file in the Garmin Connect IQ developer dashboard.
-
-Command-line equivalent:
+Test in the simulator and on real hardware before exporting. Use the dedicated
+macOS scripts instead of relying on the VS Code Jungle selection:
 
 ```sh
-export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
-export PATH="$JAVA_HOME/bin:$PATH"
-
-java \
-  -Xms128m \
-  -Djava.awt.headless=true \
-  -Dfile.encoding=UTF-8 \
-  -classpath "$HOME/Library/Application Support/Garmin/ConnectIQ/Sdks/connectiq-sdk-mac-9.2.0-2026-06-09-92a1605b2/bin/monkeybrains.jar" \
-  com.garmin.monkeybrains.Monkeybrains \
-  -e \
-  -f monkey.jungle \
-  -o /private/tmp/garmin-driving-range-lite.iq \
-  -y /path/to/private/developer_key
+sh export.sh       # production: monkey.jungle
+sh export-beta.sh  # beta: monkey-beta.jungle
 ```
 
-Generated `.prg`, `.iq`, MIR, cache, and debug build artifacts are intentionally
-ignored by Git.
+Both export all products configured in their respective manifests and create
+the gitignored repository-local `exports/` directory automatically. Filenames
+include VERSION, build variant, and local date/time (24-hour clock), for example:
+
+```text
+exports/driving-range-lite-v1.1.0-prod-20261211-185700.iq
+exports/driving-range-lite-v1.1.0-beta-20261211-185710.iq
+```
+
+The scripts use the existing SDK path and repository-local `developer_key` by
+default, and select JDK 17 unless JAVA_HOME is set. Override paths as needed:
+
+```sh
+CONNECTIQ_SDK="/path/to/sdk" GARMIN_DEVELOPER_KEY="/path/to/developer_key" sh export.sh
+```
+
+Relative override paths are resolved from the repository root. Keep the original
+private signing key outside version control. Failed exports are cleaned up and
+existing timestamped files are never overwritten. Upload the resulting package
+to the corresponding production or beta listing in the Garmin developer dashboard.
+The scripts do not upload or publish automatically.
+
+Generated `.prg`, `.iq`, MIR, cache, debug artifacts and `exports/` are ignored
+by Git.
 
 ## Swing Detection Debug Logging
 
