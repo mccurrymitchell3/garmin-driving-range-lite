@@ -22,3 +22,6 @@ developer_key
 # Temporary files
 tmp/
 *.log
+
+# Local store exports
+/exports/

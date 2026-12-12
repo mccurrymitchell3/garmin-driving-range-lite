@@ -5,6 +5,13 @@ file.
 
 The project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Dedicated production and beta IQ export scripts with explicit build configurations, versioned timestamped filenames, and a Git-ignored local export directory.
+- Configurable SDK and signing-key paths, prerequisite checks, and failed-export cleanup.
+
 ## [1.1.0] - 2026-12-11
 
 ### Added
