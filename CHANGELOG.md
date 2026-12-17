@@ -11,6 +11,7 @@ The project uses [Semantic Versioning](https://semver.org/).
 
 - Dedicated production and beta IQ export scripts with explicit build configurations, versioned timestamped filenames, and a Git-ignored local export directory.
 - Configurable SDK and signing-key paths, prerequisite checks, and failed-export cleanup.
+- Automated build configuration validation and positive/negative tests for production/beta app IDs, manifest selection, diagnostics isolation, and pre-export safety, with GitHub Actions quality gates.
 
 ## [1.1.0] - 2026-12-11
 
