@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "prod": {
+      "jungle": "monkey.jungle",
+      "manifest": "manifest.xml",
+      "app_id": "179e0db0-ebe3-4f14-8f03-f8cd0b559e9c",
+      "exclude_annotation": "beta",
+      "diagnostics_class": "RangeProductionDiagnostics"
+    },
+    "beta": {
+      "jungle": "monkey-beta.jungle",
+      "manifest": "manifest-beta.xml",
+      "app_id": "ecb1119e-bc2d-4d05-b1d7-68496a5b6480",
+      "exclude_annotation": "production",
+      "diagnostics_class": "RangeBetaDiagnostics"
+    }
+  },
+  "shared_required_permissions": ["Fit", "FitContributor", "Sensor", "UserProfile"],
+  "beta_only_permissions": ["SensorLogging"],
+  "production_fit_fields": {"0": "Swing Count", "1": "Swing Count"},
+  "diagnostics_base": "RangeDiagnosticsBase",
+  "diagnostics_factory": "createRangeDiagnostics",
+  "shared_hooks": ["configureSessionOptions", "createFitFields", "recordSwingTimestamp", "logSample", "clear"],
+  "beta_required_capabilities": ["sensor_logging", "diagnostic_fit_field", "console_logging"]
+}

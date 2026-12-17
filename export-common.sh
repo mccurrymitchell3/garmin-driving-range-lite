@@ -13,6 +13,8 @@ if [ "$#" -ne 1 ]; then
   exit 2
 fi
 cd "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+command -v python3 >/dev/null 2>&1 || { echo "Export failed: Python 3 is required for build validation." >&2; exit 1; }
+python3 -m tests.build_config.validate --variant "$variant" --jungle "$jungle"
 SDK="${CONNECTIQ_SDK:-$HOME/Library/Application Support/Garmin/ConnectIQ/Sdks/connectiq-sdk-mac-9.2.0-2026-06-09-92a1605b2}"
 KEY="${GARMIN_DEVELOPER_KEY:-developer_key}"
 fail() { echo "Export failed: $*" >&2; exit 1; }
