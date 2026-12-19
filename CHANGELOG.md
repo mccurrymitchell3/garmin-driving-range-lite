@@ -9,6 +9,14 @@ The project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Independent production/beta build contract and standard-library Python validator
+  for build selection, identities, permissions, device parity, diagnostic isolation,
+  and normal activity FIT fields, with positive and negative fixture tests.
+- Separate GitHub Actions validation/test checks and mandatory validation before
+  either store export. Required-check enforcement needs administrator configuration.
+- Optional compiled IQ manifest and diagnostic class metadata inspection, with
+  documented SDK, archive-tooling, and static-analysis limitations.
+
 - Dedicated production and beta IQ export scripts with explicit build configurations, versioned timestamped filenames, and a Git-ignored local export directory.
 - Configurable SDK and signing-key paths, prerequisite checks, and failed-export cleanup.
 
@@ -46,3 +54,4 @@ The project uses [Semantic Versioning](https://semver.org/).
 
 [1.1.0]: https://github.com/mccurrymitchell3/garmin-driving-range-lite/releases/tag/v1.1.0
 [1.0.0]: https://github.com/mccurrymitchell3/garmin-driving-range-lite/releases/tag/v1.0.0
+

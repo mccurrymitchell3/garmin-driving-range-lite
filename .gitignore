@@ -25,3 +25,8 @@ tmp/
 
 # Local store exports
 /exports/
+
+
+# Python quality-gate caches
+__pycache__/
+*.py[cod]
