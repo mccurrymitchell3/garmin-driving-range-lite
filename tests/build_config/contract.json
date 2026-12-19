@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "reference": "Public manifests at master 0f58215613f3a33ab2a775d80bd980c015d85496; review changes independently of manifests.",
+  "variants": {
+    "prod": {
+      "jungle": "monkey.jungle",
+      "manifest": "manifest.xml",
+      "application_id": "179e0db0-ebe3-4f14-8f03-f8cd0b559e9c",
+      "exclude_annotation": "beta",
+      "permissions": ["Fit", "FitContributor", "Sensor", "UserProfile"],
+      "diagnostics_class": "RangeProductionDiagnostics"
+    },
+    "beta": {
+      "jungle": "monkey-beta.jungle",
+      "manifest": "manifest-beta.xml",
+      "application_id": "ecb1119e-bc2d-4d05-b1d7-68496a5b6480",
+      "exclude_annotation": "production",
+      "permissions": ["Fit", "FitContributor", "Sensor", "SensorLogging", "UserProfile"],
+      "diagnostics_class": "RangeBetaDiagnostics"
+    }
+  },
+  "normal_fit_ids": [0, 1],
+  "diagnostic_identifiers": ["SensorLogging", "SensorLogger", "sensorLogger"],
+  "diagnostic_calls": ["print", "println"],
+  "beta_methods": {
+    "configureSessionOptions": ["SensorLogger"],
+    "createFitFields": ["createField"],
+    "recordSwingTimestamp": ["setData"],
+    "logSample": ["println"]
+  }
+}

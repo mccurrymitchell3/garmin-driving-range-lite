@@ -214,3 +214,115 @@ logging remains in this branch as a secondary debugging path.
 These diagnostics are excluded from the production build. Production neither
 requests the `SensorLogging` permission nor creates a sensor logger, emits
 per-sample `ACCEL` console records, or adds the diagnostic timestamp FIT field.
+
+
+## Build configuration quality gate
+
+Run from the repository root on macOS or Linux with Python 3.11 or newer:
+
+```sh
+python3 -m tests.build_config.validate
+python3 -m unittest discover -s tests/build_config -v
+```
+
+Both commands use only Python's standard library. No Garmin SDK, Java, network
+access, or signing key is needed. A contract violation prints `Build contract
+FAILED` and exits nonzero. For another checkout, use
+`python3 -m tests.build_config.validate --root /path/to/checkout`.
+
+`tests/build_config/contract.json` is the independent review reference for the
+production and beta IDs (initialized from public manifests at `0f58215`),
+permissions, selection, normal activity FIT IDs, and diagnostic capabilities.
+The validator checks both variants together:
+
+- Literal Jungle manifest selection and annotation exclusions; unknown settings,
+  duplicate assignments, variable expansion, device overrides, and alternative
+  source/resource paths fail instead of being guessed.
+- XML application IDs, permission sets, nonempty matching product lists, and
+  normal shared FIT resources.
+- Effective source after excluded annotated declarations are removed. Comments
+  and strings do not count as executable references. Exactly one diagnostics
+  factory must select the expected class. Base and production diagnostics remain
+  no-ops; beta retains sensor collection, diagnostic FIT creation/writes, and
+  sample logging, with shared call sites still present.
+- Production diagnostic capabilities, logging references (including aliases),
+  and extra/duplicate FIT field IDs are rejected while ordinary swing-count FIT
+  fields and activity creation remain required. Build scripts must select the
+  correct Jungle file.
+
+`sh export.sh` and `sh export-beta.sh` validate **both** configurations before
+checking the SDK/key or creating output files. The validated contract supplies
+`-f` directly to the exporter, eliminating a separate manifest-selection table.
+Python 3 must therefore also be installed on the export machine. Extra wrapper
+arguments are rejected. The tests execute both wrappers with a fake compiler to
+verify selection and ensure failed validation prevents compiler invocation.
+
+### Maintaining the contract
+
+Normal detector thresholds, diagnostic display names, sampling rates, and device
+lists are not frozen. Add devices to both manifests. Add new diagnostics inside
+`(:beta)` declarations; additional isolated beta fields and logging are allowed.
+If a diagnostic API or interface changes, update the capability/method entries
+and add a failing production mutation test before adjusting the validator.
+New ordinary FIT IDs need explicit classification in `normal_fit_ids`, matching
+source and resources, and positive/negative tests. Do not simply regenerate the
+contract from changed manifests: review identity and permission changes against
+the intended store listings independently.
+
+The source check is a deliberately bounded structural analysis, **not** a Monkey
+C compiler, call-graph/data-flow analysis, or proof of runtime behavior. It
+supports this repository's literal Jungle files and annotation-based design.
+SDK `debug`, `release`, and `test` annotations, stacked annotations, external
+barrels, implicit `source-*`/`resources-*` directories, and unsupported FIT ID
+expressions require extending the model and tests first. Known API references
+are checked even in dead code; arbitrary new diagnostic APIs, indirect calls,
+changed field payloads, and conditional removal of runtime behavior still need
+code review and device testing. The no-op implementation and factory checks are
+intentionally conservative; architectural refactors require reviewing the gate.
+
+### Optional compiled IQ inspection
+
+After a normal local SDK export, inspect the actual package:
+
+```sh
+python3 -m tests.build_config.inspect_package --variant prod exports/your-prod.iq
+python3 -m tests.build_config.inspect_package --variant beta exports/your-beta.iq
+```
+
+This optional command uses a `tar` executable with 7z support (the macOS system
+`tar` works with the tested SDK 9.2 exports). IQ files are 7z archives, not ZIP
+files. It reads members to stdout internally without extracting files to disk,
+checks the compiled manifest's application ID and permissions, and checks every
+referenced product's debug class table for the expected diagnostics class and
+absence of the opposite variant. Missing programs/debug metadata, unsupported
+archive tooling, and mismatched metadata fail explicitly. No key is read or
+printed. This checks metadata only: it does not validate signatures, prove that
+metadata matches bytecode, establish which source commit produced a package, or
+prove absence of all diagnostic execution. Inspect freshly exported artifacts;
+do not treat an old package's passing result as verification of new source.
+SDK product part numbers may expand one source device into several compiled
+entries, so raw package/source device counts are not compared.
+
+CI deliberately runs without the SDK or signing credentials. It does not export
+IQ files or run the simulator; package inspection is a separate local check.
+Never upload signing keys or test exports as CI artifacts. Use your existing key
+for real store exports; disposable keys are suitable only for local compiler
+smoke tests and must not be used for store submission.
+
+### Required GitHub checks
+
+`.github/workflows/quality-gates.yml` runs on PRs targeting `master`, pushes to
+`master`, and manual dispatch. It publishes two separate checks:
+
+- `Build configuration validation`
+- `Validator unit tests`
+
+A repository administrator must add both checks to the `master` ruleset's
+**Require status checks to pass** rule (select GitHub Actions as the source),
+preferably requiring an up-to-date branch. A workflow file alone does not block
+merging. At implementation time, the active `Protect Master` ruleset required a
+PR and blocked deletion/force pushes but had **no required status checks**. The
+connected GitHub integration cannot administer branch protection (the protection
+endpoint returns HTTP 403). This enforcement step remains an administrator task;
+no claim is made that a failing check currently prevents merging. Keep existing
+rules and review any bypass settings rather than replacing the ruleset.

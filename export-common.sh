@@ -3,8 +3,8 @@ set -eu
 
 # Shared store export implementation; use export.sh or export-beta.sh.
 case "${1:-}" in
-  prod) jungle=monkey.jungle ;;
-  beta) jungle=monkey-beta.jungle ;;
+  prod) ;;
+  beta) ;;
   *) echo "Usage: $0 prod|beta" >&2; exit 2 ;;
 esac
 variant=$1
@@ -13,6 +13,9 @@ if [ "$#" -ne 1 ]; then
   exit 2
 fi
 cd "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+# Validate both builds before touching SDK, key, or output files. The contract
+# supplies the exact compiler input, so validation and export cannot disagree.
+jungle=$(python3 -m tests.build_config.validate --variant "$variant" --print-jungle)
 SDK="${CONNECTIQ_SDK:-$HOME/Library/Application Support/Garmin/ConnectIQ/Sdks/connectiq-sdk-mac-9.2.0-2026-06-09-92a1605b2}"
 KEY="${GARMIN_DEVELOPER_KEY:-developer_key}"
 fail() { echo "Export failed: $*" >&2; exit 1; }
@@ -48,3 +51,4 @@ echo "Exporting $variant using $jungle (v$version)"
 # Atomic publication without overwriting an existing timestamped export.
 ln "$work/package.iq" "$output" || fail "Cannot publish package (filename may already exist)."
 printf 'Export complete: %s/%s\n' "$(pwd)" "$output"
+
